@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes conversations - AutoMarket{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-comments me-2"></i> Mes conversations
+                    </h4>
+                    <a href="{% url 'nouvelle_conversation' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-plus-circle me-1"></i> Nouvelle conversation
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if conversations %}
+                        <div class="list-group">
+                            {% for conversation in conversations %}
+                                <a href="{% url 'detail_conversation' conversation.id %}" 
+                                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if conversation.nb_non_lus > 0 %}list-group-item-warning{% endif %}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% if conversation.voiture and conversation.voiture.image_principale %}
+                                                <img src="{{ conversation.voiture.image_principale.url }}" 
+                                                     alt="{{ conversation.voiture }}" 
+                                                     style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                            {% else %}
+                                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" 
+                                                     style="width: 50px; height: 50px; border-radius: 5px;">
+                                                    <i class="fas fa-car"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">
+                                                {% for participant in conversation.participants.all %}
+                                                    {% if participant != user %}
+                                                        <strong>{{ participant.username }}</strong>
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% if conversation.voiture %}
+                                                    <small class="text-muted"> - {{ conversation.voiture.modele }}</small>
+                                                {% endif %}
+                                            </h6>
+                                            {% with dernier=conversation.dernier_message %}
+                                                {% if dernier %}
+                                                    <p class="mb-0 text-muted small">
+                                                        <i class="fas fa-clock me-1"></i> {{ dernier.date_envoi|date:"d/m/Y H:i" }}
+                                                        - {{ dernier.contenu|truncatechars:50 }}
+                                                    </p>
+                                                {% else %}
+                                                    <p class="mb-0 text-muted small">Aucun message</p>
+                                                {% endif %}
+                                            {% endwith %}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        {% if conversation.nb_non_lus > 0 %}
+                                            <span class="badge bg-danger rounded-pill me-2">
+                                                {{ conversation.nb_non_lus }} non lu(s)
+                                            </span>
+                                        {% endif %}
+                                        <i class="fas fa-chevron-right text-muted"></i>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-comments fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">Vous n'avez aucune conversation</h5>
+                            <p class="text-muted">Commencez à discuter avec un vendeur ou un acheteur</p>
+                            <a href="{% url 'liste_voitures' %}" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i> Parcourir les annonces
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

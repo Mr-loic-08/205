@@ -1,0 +1,66 @@
+/* style.css - Fond d'écran voiture pour toutes les pages */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-image: url('https://images.unsplash.com/photo-1494976388531-d1058494cdd8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* Option 1 : Fond sombre avec opacité pour meilleure lisibilité */
+.overlay {
+    background-color: rgba(0, 0, 0, 0.5); /* Assombrit le fond pour mieux voir le texte */
+    min-height: 100vh;
+}
+
+/* Option 2 : Si tu préfères un overlay plus clair */
+.overlay-light {
+    background-color: rgba(255, 255, 255, 0.2);
+    min-height: 100vh;
+}
+
+/* Style pour le contenu de tes pages */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.9); /* Fond blanc semi-transparent */
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Styles pour améliorer la lisibilité sur le fond d'écran */
+h1, h2, h3, p, a, button, label, input, select {
+    color: #333;
+}
+
+/* Pour les liens, tu peux ajuster */
+a {
+    color: #0066cc;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Adaptation mobile */
+@media (max-width: 768px) {
+    body {
+        background-attachment: scroll; /* Évite les problèmes de performance sur mobile */
+    }
+    
+    .container {
+        margin: 10px;
+        padding: 15px;
+    }
+}

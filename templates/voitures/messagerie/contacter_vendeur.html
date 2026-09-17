@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Contacter le vendeur - {{ voiture.modele }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-envelope me-2"></i> Contacter le vendeur
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                {% if voiture.image_principale %}
+                                    <img src="{{ voiture.image_principale.url }}" 
+                                         alt="{{ voiture.modele }}" 
+                                         style="width: 80px; height: 60px; object-fit: cover; border-radius: 5px;">
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">{{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}</h6>
+                                <p class="mb-0 small">
+                                    <i class="fas fa-calendar me-1"></i> {{ voiture.annee }}
+                                    <i class="fas fa-road ms-2 me-1"></i> {{ voiture.kilometrage }} km
+                                    <i class="fas fa-tag ms-2 me-1"></i> {{ voiture.prix }} €
+                                </p>
+                                <p class="mb-0 small">
+                                    <i class="fas fa-user me-1"></i> Vendeur : <strong>{{ vendeur.username }}</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'detail_voiture' voiture.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Retour à l'annonce
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i> Envoyer le message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -9,14 +9,333 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- AOS CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,170.7C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            z-index: -1;
+            animation: wave 10s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .badge-notification {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 3px 6px;
+            font-size: 10px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .notification-dropdown {
+            width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .notification-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+            text-decoration: none;
+            color: #333;
+            display: block;
+        }
+        
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .notification-item.unread {
+            background: #e3f2fd;
+        }
+        
+        .notification-item .time {
+            font-size: 0.8rem;
+            color: #999;
+        }
+        
+        .message-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            animation: slideInRight 0.5s;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.1) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            animation: slideInDown 0.8s ease-out;
+        }
+        
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .navbar:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(15px);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-brand:hover {
+            transform: scale(1.05) rotate(-2deg);
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .navbar-brand i {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 0 5px;
+        }
+        
+        .nav-link:hover {
+            color: #fff !important;
+            transform: translateY(-2px);
+            text-shadow: 0 2px 10px rgba(255,255,255,0.5);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #fff;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 80%;
+        }
+        
+        .btn-message {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .btn-message:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+        
+        footer {
+            background: rgba(0, 0, 0, 0.3) !important;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeInUp 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+        
+        footer h5 {
+            color: #fff;
+            font-weight: bold;
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        footer h5::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, #fff, transparent);
+            animation: lineMove 2s infinite;
+        }
+        
+        @keyframes lineMove {
+            0% { width: 0; opacity: 0; }
+            50% { width: 50px; opacity: 1; }
+            100% { width: 0; opacity: 0; left: 100%; }
+        }
+        
+        footer a {
+            transition: all 0.3s ease;
+            position: relative;
+            display: inline-block;
+        }
+        
+        footer a:hover {
+            color: #fff !important;
+            transform: translateX(5px);
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        
+        footer a i {
+            transition: all 0.3s ease;
+        }
+        
+        footer a:hover i {
+            transform: rotate(360deg);
+        }
+        
+        main {
+            animation: fadeIn 1s ease-out;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .dropdown-menu {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: dropdownFade 0.3s ease-out;
+        }
+        
+        @keyframes dropdownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .dropdown-item {
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white !important;
+            transform: translateX(5px);
+        }
+    </style>
     
     {% block extra_css %}{% endblock %}
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'accueil' %}">
+            <a class="navbar-brand animate__animated animate__bounceIn" href="{% url 'accueil' %}">
                 <i class="fas fa-car"></i> AutoMarket
             </a>
             
@@ -35,7 +354,7 @@
                     {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'ajouter_voiture' %}">
-                            <i class="fas fa-plus-circle"></i> Vendre une voiture
+                            <i class="fas fa-plus-circle"></i> Vendre
                         </a>
                     </li>
                     {% endif %}
@@ -43,6 +362,38 @@
                 
                 <ul class="navbar-nav">
                     {% if user.is_authenticated %}
+                    <!-- Notifications -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell fa-lg"></i>
+                            <span class="badge-notification" id="notificationCount" style="display: none;">0</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end notification-dropdown p-0" aria-labelledby="notificationDropdown">
+                            <div class="dropdown-header bg-primary text-white py-2">
+                                <i class="fas fa-bell me-2"></i> Notifications
+                            </div>
+                            <div id="notificationList">
+                                <div class="text-center py-3 text-muted">
+                                    <i class="fas fa-spinner fa-spin me-2"></i> Chargement...
+                                </div>
+                            </div>
+                            <div class="dropdown-footer text-center border-top p-2">
+                                <a href="{% url 'liste_notifications' %}" class="text-decoration-none small">
+                                    Voir toutes les notifications
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                    
+                    <!-- Messages -->
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{% url 'liste_conversations' %}">
+                            <i class="fas fa-envelope fa-lg"></i>
+                            <span class="badge-notification" id="messageCount" style="display: none;">0</span>
+                        </a>
+                    </li>
+                    
+                    <!-- Menu utilisateur -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
                             <i class="fas fa-user"></i> {{ user.username }}
@@ -52,8 +403,9 @@
                             <li><a class="dropdown-item" href="{% url 'mes_favoris' %}">Mes favoris</a></li>
                             <li><a class="dropdown-item" href="{% url 'mes_achats' %}">Mes achats</a></li>
                             <li><a class="dropdown-item" href="{% url 'mes_ventes' %}">Mes ventes</a></li>
+                            <li><a class="dropdown-item" href="{% url 'liste_conversations' %}">Mes messages</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{% url 'deconnexion' %}">Déconnexion</a></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'deconnexion' %}">Déconnexion</a></li>
                         </ul>
                     </li>
                     {% else %}
@@ -69,11 +421,15 @@
         </div>
     </nav>
 
-    <!-- Messages -->
-    <div class="container mt-3">
+    <!-- Espace pour compenser la navbar fixe -->
+    <div style="height: 80px;"></div>
+
+    <!-- Messages flash -->
+    <div id="messageContainer">
         {% if messages %}
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <div class="message-alert alert alert-{{ message.tags }} alert-dismissible fade show shadow-lg" role="alert">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
@@ -82,39 +438,135 @@
     </div>
 
     <!-- Contenu principal -->
-    <main class="container my-4">
+    <main class="container my-4" data-aos="fade-up" data-aos-duration="1000">
         {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
-    <footer class="bg-dark text-white py-4 mt-5">
+    <footer class="text-white py-4 mt-5">
         <div class="container">
             <div class="row">
-                <div class="col-md-4">
-                    <h5>AutoMarket</h5>
+                <div class="col-md-4" data-aos="fade-right" data-aos-duration="1000">
+                    <h5><i class="fas fa-car"></i> AutoMarket</h5>
                     <p>La plateforme de vente de voitures en ligne la plus fiable.</p>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-4" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
                     <h5>Liens rapides</h5>
                     <ul class="list-unstyled">
-                        <li><a href="{% url 'accueil' %}" class="text-white">Accueil</a></li>
-                        <li><a href="{% url 'liste_voitures' %}" class="text-white">Rechercher une voiture</a></li>
-                        <li><a href="#" class="text-white">Conditions générales</a></li>
+                        <li><a href="{% url 'accueil' %}" class="text-white text-decoration-none"><i class="fas fa-chevron-right me-2"></i>Accueil</a></li>
+                        <li><a href="{% url 'liste_voitures' %}" class="text-white text-decoration-none"><i class="fas fa-chevron-right me-2"></i>Rechercher une voiture</a></li>
+                        <li><a href="#" class="text-white text-decoration-none"><i class="fas fa-chevron-right me-2"></i>Conditions générales</a></li>
                     </ul>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-4" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="400">
                     <h5>Contact</h5>
-                    <p><i class="fas fa-envelope"></i> contact@automarket.com</p>
-                    <p><i class="fas fa-phone"></i> ICT4D</p>
+                    <p><i class="fas fa-envelope me-2"></i> contact@automarket.com</p>
+                    <p><i class="fas fa-phone me-2"></i> ICT4D</p>
                 </div>
             </div>
             <hr class="bg-light">
-            <p class="text-center mb-0">&copy; {% now "Y" %} AutoMarket. Tous droits réservés.</p>
+            <p class="text-center mb-0" data-aos="zoom-in" data-aos-duration="1000">&copy; {% now "Y" %} AutoMarket. Tous droits réservés.</p>
         </div>
     </footer>
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            once: true,
+            mirror: false
+        });
+        
+        // Auto-hide messages after 5 seconds
+        setTimeout(function() {
+            document.querySelectorAll('.message-alert').forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 500);
+            });
+        }, 5000);
+        
+        // Fonction pour mettre à jour les notifications
+        function updateNotifications() {
+            {% if user.is_authenticated %}
+            fetch('/api/notifications/')
+                .then(response => response.json())
+                .then(data => {
+                    const count = data.count;
+                    const countElement = document.getElementById('notificationCount');
+                    
+                    if (count > 0) {
+                        countElement.style.display = 'inline';
+                        countElement.textContent = count;
+                    } else {
+                        countElement.style.display = 'none';
+                    }
+                    
+                    const listElement = document.getElementById('notificationList');
+                    if (listElement) {
+                        if (data.notifications && data.notifications.length > 0) {
+                            let html = '';
+                            data.notifications.forEach(notif => {
+                                html += `
+                                    <a href="${notif.lien}" class="notification-item unread" onclick="markNotificationRead(${notif.id})">
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0 me-2">
+                                                <i class="fas fa-bell text-primary"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <small><strong>${notif.titre}</strong></small>
+                                                <p class="mb-0 small">${notif.message}</p>
+                                                <span class="time">${notif.date}</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                `;
+                            });
+                            listElement.innerHTML = html;
+                        } else {
+                            listElement.innerHTML = '<div class="text-center py-3 text-muted"><i class="fas fa-check-circle me-2"></i>Aucune notification</div>';
+                        }
+                    }
+                })
+                .catch(error => console.error('Erreur:', error));
+            {% endif %}
+        }
+        
+        // Mettre à jour toutes les 30 secondes
+        setInterval(updateNotifications, 30000);
+        
+        // Première mise à jour au chargement
+        document.addEventListener('DOMContentLoaded', updateNotifications);
+        
+        // Fonction pour marquer une notification comme lue
+        function markNotificationRead(id) {
+            fetch(`/notification/${id}/lire/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+        }
+        
+        // Effet de scroll sur la navbar
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.2) !important';
+                navbar.style.backdropFilter = 'blur(15px)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.1) !important';
+                navbar.style.backdropFilter = 'blur(10px)';
+            }
+        });
+    </script>
     
     {% block extra_js %}{% endblock %}
 </body>

@@ -1065,7 +1065,7 @@
         </div>
         
         <div class="credits">
-            ngodingasik_0
+            
         </div>
     </div>
     
@@ -1099,6 +1099,9 @@
                                        name="first_name" 
                                        required
                                        placeholder="Votre prénom">
+                                <div class="invalid-feedback">
+                                    Veuillez entrer votre prénom.
+                                </div>
                             </div>
                             
                             <div class="col-md-6 mb-3">
@@ -1111,6 +1114,9 @@
                                        name="last_name" 
                                        required
                                        placeholder="Votre nom">
+                                <div class="invalid-feedback">
+                                    Veuillez entrer votre nom.
+                                </div>
                             </div>
                         </div>
                         
@@ -1125,6 +1131,9 @@
                                    name="username" 
                                    required
                                    placeholder="Choisissez un pseudo">
+                            <div class="invalid-feedback">
+                                Veuillez choisir un nom d'utilisateur.
+                            </div>
                             <div class="form-text text-success">
                                 <i class="fas fa-info-circle me-1"></i>
                                 Ce nom sera visible par les autres utilisateurs.
@@ -1142,6 +1151,9 @@
                                    name="email" 
                                    required
                                    placeholder="exemple@email.com">
+                            <div class="invalid-feedback">
+                                Veuillez entrer une adresse email valide.
+                            </div>
                         </div>
                         
                         <!-- Mot de passe -->
@@ -1155,26 +1167,22 @@
                                        id="password1" 
                                        name="password1" 
                                        required
+                                       minlength="8"
                                        placeholder="Créez un mot de passe sécurisé">
                                 <button class="btn btn-outline-light" 
                                         type="button" 
                                         id="togglePassword1">
                                     <i class="fas fa-eye"></i>
                                 </button>
+                                <div class="invalid-feedback">
+                                    Le mot de passe doit contenir au moins 8 caractères.
+                                </div>
                             </div>
                             <div class="form-text">
                                 <ul class="list-group list-group-flush mt-2">
                                     <li class="list-group-item bg-transparent border-0 p-1 text-white-50">
                                         <i class="fas fa-check-circle text-success me-2"></i>
                                         Minimum 8 caractères
-                                    </li>
-                                    <li class="list-group-item bg-transparent border-0 p-1 text-white-50">
-                                        <i class="fas fa-check-circle text-success me-2"></i>
-                                        Ne doit pas être entièrement numérique
-                                    </li>
-                                    <li class="list-group-item bg-transparent border-0 p-1 text-white-50">
-                                        <i class="fas fa-check-circle text-success me-2"></i>
-                                        Ne doit pas être trop commun
                                     </li>
                                 </ul>
                             </div>
@@ -1197,6 +1205,9 @@
                                         id="togglePassword2">
                                     <i class="fas fa-eye"></i>
                                 </button>
+                                <div class="invalid-feedback">
+                                    Veuillez confirmer votre mot de passe.
+                                </div>
                             </div>
                             <div id="passwordMatch" class="form-text"></div>
                         </div>
@@ -1214,6 +1225,9 @@
                                         conditions générales d'utilisation
                                     </a> *
                                 </label>
+                                <div class="invalid-feedback">
+                                    Vous devez accepter les conditions générales.
+                                </div>
                             </div>
                         </div>
                         
@@ -1247,21 +1261,21 @@
                     <div class="row mt-3">
                         <div class="col-md-4 mb-3">
                             <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mb-3">
-                                <i class="fas fa-car text-primary bounce-icon"></i>
+                                <i class="fas fa-car text-primary bounce-icon fa-2x"></i>
                             </div>
                             <p class="fw-bold text-white text-center mb-1">Vendez vos voitures</p>
                             <small class="text-white-50 d-block text-center">Publiez vos annonces gratuitement</small>
                         </div>
                         <div class="col-md-4 mb-3">
                             <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mb-3">
-                                <i class="fas fa-heart text-success beat-icon"></i>
+                                <i class="fas fa-heart text-success beat-icon fa-2x"></i>
                             </div>
                             <p class="fw-bold text-white text-center mb-1">Sauvegardez vos favoris</p>
                             <small class="text-white-50 d-block text-center">Gardez vos voitures préférées</small>
                         </div>
                         <div class="col-md-4 mb-3">
                             <div class="rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center mb-3">
-                                <i class="fas fa-bell text-info ring-icon"></i>
+                                <i class="fas fa-bell text-info ring-icon fa-2x"></i>
                             </div>
                             <p class="fw-bold text-white text-center mb-1">Recevez des alertes</p>
                             <small class="text-white-50 d-block text-center">Soyez informé des nouvelles offres</small>
@@ -1371,14 +1385,12 @@
                     @keyframes floatParticle {
                         0%, 100% { 
                             transform: translate(0, 0) rotate(0deg);
-                            opacity: ${Math.random() * 0.5 + 0.3};
                         }
                         25% { 
                             transform: translate(${Math.random() * 20 - 10}px, -10px) rotate(90deg);
                         }
                         50% { 
                             transform: translate(${Math.random() * 20 - 10}px, -5px) rotate(180deg);
-                            opacity: ${Math.random() * 0.8 + 0.2};
                         }
                         75% { 
                             transform: translate(${Math.random() * 20 - 10}px, -15px) rotate(270deg);
@@ -1402,13 +1414,6 @@
                 // Allumer
                 lampText.textContent = "tu yamo?!";
                 
-                // Animer le fond
-                gsap.to('body::before', {
-                    duration: 0.8,
-                    backgroundColor: 'rgba(12, 15, 20, 0.4)',
-                    ease: "power2.out"
-                });
-                
                 // Créer des particules de lumière
                 createLightParticles();
                 
@@ -1425,13 +1430,6 @@
             } else {
                 // Éteindre
                 lampText.textContent = "Allumez la lampe pour activer le formulaire";
-                
-                // Animer le fond
-                gsap.to('body::before', {
-                    duration: 0.8,
-                    backgroundColor: 'rgba(12, 15, 20, 0.7)',
-                    ease: "power2.in"
-                });
                 
                 // Désactiver les champs du formulaire
                 document.querySelectorAll('#loginForm .input-field').forEach(field => {
@@ -1491,37 +1489,67 @@
         
         // Validation du formulaire d'inscription
         function setupInscriptionValidation() {
-            (function() {
-                'use strict';
-                var form = document.getElementById('inscriptionForm');
-                form.addEventListener('submit', function(event) {
-                    if (!form.checkValidity()) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                    } else {
-                        event.preventDefault();
-                        // Simulation d'inscription réussie
-                        const submitBtn = form.querySelector('button[type="submit"]');
-                        const originalText = submitBtn.innerHTML;
-                        
-                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Inscription en cours...';
-                        submitBtn.disabled = true;
-                        
-                        setTimeout(() => {
-                            alert('Inscription réussie ! Bienvenue sur AutoMarket.');
-                            inscriptionPage.style.display = 'none';
-                            loginPage.style.display = 'block';
-                            document.title = 'Login Form with Lamp';
-                            
-                            // Réinitialiser le formulaire
-                            form.reset();
-                            submitBtn.innerHTML = originalText;
-                            submitBtn.disabled = false;
-                        }, 2000);
+            const form = document.getElementById('inscriptionForm');
+            
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // Vérifier si le formulaire est valide
+                if (form.checkValidity()) {
+                    // Vérifier si les mots de passe correspondent
+                    const password1 = document.getElementById('password1').value;
+                    const password2 = document.getElementById('password2').value;
+                    
+                    if (password1 !== password2) {
+                        alert('Les mots de passe ne correspondent pas !');
+                        return;
                     }
+                    
+                    // Vérifier si les conditions sont acceptées
+                    if (!document.getElementById('conditions').checked) {
+                        alert('Veuillez accepter les conditions générales d\'utilisation');
+                        return;
+                    }
+                    
+                    // Simulation d'inscription réussie
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Inscription en cours...';
+                    submitBtn.disabled = true;
+                    
+                    setTimeout(() => {
+                        alert('Inscription réussie ! Bienvenue sur AutoMarket.');
+                        inscriptionPage.style.display = 'none';
+                        loginPage.style.display = 'block';
+                        document.title = 'Login Form with Lamp';
+                        
+                        // Réinitialiser le formulaire
+                        form.reset();
+                        form.classList.remove('was-validated');
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        
+                        // Réinitialiser le message de correspondance des mots de passe
+                        document.getElementById('passwordMatch').innerHTML = '';
+                    }, 2000);
+                } else {
+                    // Afficher les erreurs de validation Bootstrap
                     form.classList.add('was-validated');
-                }, false);
-            })();
+                    
+                    // Compter les champs invalides
+                    const invalidFields = form.querySelectorAll(':invalid');
+                    if (invalidFields.length > 0) {
+                        let message = 'Veuillez corriger les erreurs suivantes :\n';
+                        invalidFields.forEach(field => {
+                            const label = field.closest('.mb-3, .mb-4')?.querySelector('label')?.innerText || 'Champ';
+                            message += `- ${label}\n`;
+                        });
+                        alert(message);
+                    }
+                }
+            }, false);
         }
         
         // Initialisation

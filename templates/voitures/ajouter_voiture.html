@@ -3,6 +3,330 @@
 {% block title %}Vendre une voiture - AutoMarket{% endblock %}
 
 {% block content %}
+<style>
+    /* Image de fond pour toute la page */
+    body {
+        background-image: url('https://www.tester.pe/wp-content/uploads/2019/03/20.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+        min-height: 100vh;
+    }
+
+    /* Superposition sombre pour améliorer la lisibilité */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 0;
+    }
+
+    /* Conteneur principal */
+    .row.justify-content-center {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Carte principale transparente avec effet de verre */
+    .card {
+        background: rgba(255, 255, 255, 0.1) !important;
+        backdrop-filter: blur(15px) !important;
+        -webkit-backdrop-filter: blur(15px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+        margin: 20px 0;
+    }
+
+    /* En-tête de la carte transparent */
+    .card-header {
+        background: rgba(13, 110, 253, 0.3) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 20px 20px 0 0 !important;
+        padding: 20px !important;
+    }
+
+    .card-header h3 {
+        color: white !important;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        font-weight: 600;
+    }
+
+    .card-header i {
+        color: #ffc107;
+        margin-right: 10px;
+    }
+
+    /* Corps de la carte */
+    .card-body {
+        background: transparent !important;
+        padding: 30px !important;
+    }
+
+    /* Labels */
+    .form-label {
+        color: white !important;
+        font-weight: 600 !important;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.3);
+        padding: 5px 15px;
+        border-radius: 20px;
+        backdrop-filter: blur(5px);
+        display: inline-block;
+        margin-bottom: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Champs de formulaire */
+    .form-control, .form-select {
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+        color: white !important;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        border-radius: 12px !important;
+        padding: 12px 15px !important;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(255, 255, 255, 0.25) !important;
+        border-color: #ffc107 !important;
+        box-shadow: 0 0 15px rgba(255, 193, 7, 0.5) !important;
+        color: white !important;
+        outline: none !important;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.7) !important;
+        font-style: italic;
+    }
+
+    /* Options du select */
+    .form-select option {
+        background: rgba(0, 0, 0, 0.8) !important;
+        color: white !important;
+        backdrop-filter: blur(5px);
+    }
+
+    /* Zone de texte (description) */
+    textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    /* Champ fichier */
+    input[type="file"].form-control {
+        padding: 10px !important;
+    }
+
+    input[type="file"].form-control::file-selector-button {
+        background: rgba(255, 255, 255, 0.2) !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+        color: white !important;
+        padding: 8px 16px;
+        border-radius: 8px;
+        margin-right: 15px;
+        transition: all 0.3s ease;
+    }
+
+    input[type="file"].form-control::file-selector-button:hover {
+        background: rgba(255, 193, 7, 0.3) !important;
+        border-color: #ffc107 !important;
+    }
+
+    /* Texte d'aide */
+    .form-text {
+        color: rgba(255, 255, 255, 0.8) !important;
+        font-size: 0.9rem;
+        margin-top: 5px;
+        padding-left: 5px;
+    }
+
+    /* Message d'information (alerte) */
+    .alert-info {
+        background: rgba(13, 202, 240, 0.2) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(13, 202, 240, 0.3) !important;
+        color: white !important;
+        border-radius: 15px !important;
+        padding: 20px !important;
+        margin: 25px 0 !important;
+    }
+
+    .alert-info h6 {
+        color: #ffc107 !important;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .alert-info i {
+        color: #ffc107;
+        margin-right: 8px;
+    }
+
+    .alert-info p {
+        margin-bottom: 0;
+        opacity: 0.9;
+    }
+
+    /* Bouton de publication */
+    .btn-primary {
+        background: linear-gradient(45deg, rgba(13, 110, 253, 0.8), rgba(0, 123, 255, 0.8)) !important;
+        border: none !important;
+        backdrop-filter: blur(5px);
+        color: white !important;
+        font-weight: 600;
+        padding: 12px 30px !important;
+        border-radius: 12px !important;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, rgba(13, 110, 253, 0.9), rgba(0, 123, 255, 0.9)) !important;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 123, 255, 0.4);
+    }
+
+    .btn-primary i {
+        color: #ffc107;
+        margin-right: 8px;
+    }
+
+    /* Bouton Annuler */
+    .btn-outline-secondary {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+        color: white !important;
+        backdrop-filter: blur(5px);
+        padding: 12px 30px !important;
+        border-radius: 12px !important;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-secondary:hover {
+        background: rgba(255, 255, 255, 0.2) !important;
+        border-color: #ffc107 !important;
+        color: white !important;
+        transform: translateY(-2px);
+    }
+
+    /* Icônes dans les champs */
+    .fas, .far {
+        color: #ffc107;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Lignes de séparation */
+    hr {
+        border-color: rgba(255, 255, 255, 0.2) !important;
+        margin: 20px 0;
+    }
+
+    /* Adaptation mobile */
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 20px !important;
+        }
+        
+        .form-label {
+            font-size: 0.9rem;
+            padding: 3px 10px;
+        }
+        
+        .btn-primary, .btn-outline-secondary {
+            width: 100%;
+            margin: 5px 0;
+        }
+        
+        .d-flex {
+            flex-direction: column;
+        }
+    }
+
+    /* Animation des champs */
+    .form-control, .form-select {
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Style pour les champs requis */
+    .form-label:contains("*") {
+        color: #ffc107 !important;
+    }
+
+    /* Amélioration de la visibilité des valeurs saisies */
+    .form-control:not(:placeholder-shown) {
+        background: rgba(255, 255, 255, 0.2) !important;
+        border-color: rgba(255, 193, 7, 0.3) !important;
+    }
+
+    /* Style pour l'aperçu des images */
+    .image-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .preview-item {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .preview-item .remove-preview {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        background: rgba(220, 53, 69, 0.8);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    
+    .preview-item .remove-preview:hover {
+        background: rgba(220, 53, 69, 1);
+    }
+</style>
+
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card">
@@ -10,12 +334,14 @@
                 <h3 class="mb-0"><i class="fas fa-plus-circle"></i> Vendre une voiture</h3>
             </div>
             <div class="card-body">
-                <form method="post" enctype="multipart/form-data">
+                <form method="post" enctype="multipart/form-data" id="voitureForm">
                     {% csrf_token %}
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="marque" class="form-label">Marque *</label>
+                            <label for="marque" class="form-label">
+                                <i class="fas fa-tag me-2"></i>Marque *
+                            </label>
                             <select class="form-select" id="marque" name="marque" required>
                                 <option value="">Sélectionnez une marque</option>
                                 {% for marque in marques %}
@@ -25,31 +351,45 @@
                         </div>
                         
                         <div class="col-md-6 mb-3">
-                            <label for="modele" class="form-label">Modèle *</label>
-                            <input type="text" class="form-control" id="modele" name="modele" required>
+                            <label for="modele" class="form-label">
+                                <i class="fas fa-car me-2"></i>Modèle *
+                            </label>
+                            <input type="text" class="form-control" id="modele" name="modele" required 
+                                   placeholder="Ex: Clio, Golf, 308...">
                         </div>
                     </div>
                     
                     <div class="row">
                         <div class="col-md-4 mb-3">
-                            <label for="prix" class="form-label">Prix (€) *</label>
-                            <input type="number" class="form-control" id="prix" name="prix" min="0" step="0.01" required>
+                            <label for="prix" class="form-label">
+                                <i class="fas fa-euro-sign me-2"></i>Prix (€) *
+                            </label>
+                            <input type="number" class="form-control" id="prix" name="prix" min="0" step="0.01" required 
+                                   placeholder="Ex: 15000">
                         </div>
                         
                         <div class="col-md-4 mb-3">
-                            <label for="kilometrage" class="form-label">Kilométrage *</label>
-                            <input type="number" class="form-control" id="kilometrage" name="kilometrage" min="0" required>
+                            <label for="kilometrage" class="form-label">
+                                <i class="fas fa-road me-2"></i>Kilométrage *
+                            </label>
+                            <input type="number" class="form-control" id="kilometrage" name="kilometrage" min="0" required 
+                                   placeholder="Ex: 50000">
                         </div>
                         
                         <div class="col-md-4 mb-3">
-                            <label for="annee" class="form-label">Année *</label>
-                            <input type="number" class="form-control" id="annee" name="annee" min="1900" max="2026" required>
+                            <label for="annee" class="form-label">
+                                <i class="fas fa-calendar me-2"></i>Année *
+                            </label>
+                            <input type="number" class="form-control" id="annee" name="annee" min="1900" max="2026" required 
+                                   placeholder="Ex: 2020">
                         </div>
                     </div>
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="couleur" class="form-label">Couleur *</label>
+                            <label for="couleur" class="form-label">
+                                <i class="fas fa-palette me-2"></i>Couleur *
+                            </label>
                             <select class="form-select" id="couleur" name="couleur" required>
                                 <option value="">Sélectionnez une couleur</option>
                                 <option value="blanc">Blanc</option>
@@ -60,11 +400,17 @@
                                 <option value="vert">Vert</option>
                                 <option value="jaune">Jaune</option>
                                 <option value="argent">Argent</option>
+                                <option value="orange">Orange</option>
+                                <option value="violet">Violet</option>
+                                <option value="marron">Marron</option>
+                                <option value="beige">Beige</option>
                             </select>
                         </div>
                         
                         <div class="col-md-6 mb-3">
-                            <label for="etat" class="form-label">État *</label>
+                            <label for="etat" class="form-label">
+                                <i class="fas fa-clipboard-check me-2"></i>État *
+                            </label>
                             <select class="form-select" id="etat" name="etat" required>
                                 <option value="">Sélectionnez un état</option>
                                 <option value="neuf">Neuf</option>
@@ -74,32 +420,114 @@
                         </div>
                     </div>
                     
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Description *</label>
-                        <textarea class="form-control" id="description" name="description" rows="5" required 
-                                  placeholder="Décrivez votre voiture (caractéristiques, équipements, historique..."></textarea>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="transmission" class="form-label">
+                                <i class="fas fa-cog me-2"></i>Transmission *
+                            </label>
+                            <select class="form-select" id="transmission" name="transmission" required>
+                                <option value="">Sélectionnez la transmission</option>
+                                <option value="manuelle">Manuelle</option>
+                                <option value="automatique">Automatique</option>
+                                <option value="semi-auto">Semi-automatique</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="type_carburant" class="form-label">
+                                <i class="fas fa-gas-pump me-2"></i>Carburant *
+                            </label>
+                            <select class="form-select" id="type_carburant" name="type_carburant" required>
+                                <option value="">Sélectionnez le carburant</option>
+                                <option value="essence">Essence</option>
+                                <option value="diesel">Diesel</option>
+                                <option value="hybride">Hybride</option>
+                                <option value="electrique">Électrique</option>
+                                <option value="gpl">GPL</option>
+                            </select>
+                        </div>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="image" class="form-label">Photo principale</label>
-                        <input type="file" class="form-control" id="image" name="image" accept="image/*">
-                        <div class="form-text">Formats acceptés : JPG, PNG, GIF. Taille max : 5MB</div>
+                        <label for="description" class="form-label">
+                            <i class="fas fa-align-left me-2"></i>Description *
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="5" required 
+                                  placeholder="Décrivez votre voiture (caractéristiques, équipements, historique, état général...)"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="image_principale" class="form-label">
+                            <i class="fas fa-camera me-2"></i>Photo principale *
+                        </label>
+                        <input type="file" class="form-control" id="image_principale" name="image_principale" accept="image/*" required>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i> Formats acceptés : JPG, PNG, GIF. Taille max : 5MB
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="images" class="form-label">
+                            <i class="fas fa-images me-2"></i>Photos supplémentaires
+                        </label>
+                        <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i> Vous pouvez sélectionner plusieurs photos. L'ordre d'affichage sera celui de la sélection.
+                        </div>
+                        <div class="image-preview" id="imagePreview"></div>
                     </div>
                     
                     <div class="alert alert-info">
-                        <h6><i class="fas fa-info-circle"></i> Information</h6>
-                        <p class="mb-0">Les champs marqués d'un * sont obligatoires.</p>
+                        <h6><i class="fas fa-info-circle"></i> Information importante</h6>
+                        <p class="mb-0">Les champs marqués d'un <span class="text-warning">*</span> sont obligatoires. 
+                        Votre annonce sera publiée après vérification par notre équipe.</p>
                     </div>
                     
                     <div class="d-flex justify-content-between">
                         <button type="submit" class="btn btn-primary btn-lg">
                             <i class="fas fa-paper-plane"></i> Publier l'annonce
                         </button>
-                        <a href="{% url 'accueil' %}" class="btn btn-outline-secondary">Annuler</a>
+                        <a href="{% url 'accueil' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+// Script pour l'aperçu des images
+document.getElementById('images').addEventListener('change', function(e) {
+    const preview = document.getElementById('imagePreview');
+    preview.innerHTML = '';
+    
+    for (let i = 0; i < this.files.length; i++) {
+        const file = this.files[i];
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            const previewItem = document.createElement('div');
+            previewItem.className = 'preview-item';
+            previewItem.innerHTML = `
+                <img src="${e.target.result}" alt="Aperçu">
+                <button type="button" class="remove-preview" onclick="this.parentElement.remove()">×</button>
+            `;
+            preview.appendChild(previewItem);
+        }
+        
+        reader.readAsDataURL(file);
+    }
+});
+
+// Validation du formulaire
+document.getElementById('voitureForm').addEventListener('submit', function(e) {
+    const imagePrincipale = document.getElementById('image_principale').files.length;
+    if (imagePrincipale === 0) {
+        e.preventDefault();
+        alert('Veuillez sélectionner une photo principale');
+    }
+});
+</script>
 {% endblock %}

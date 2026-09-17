@@ -3,9 +3,244 @@
 {% block title %}Connexion - AutoMarket{% endblock %}
 
 {% block content %}
+<style>
+    /* Image de fond pour la page de connexion */
+    body {
+        background-image: url('https://marketingtochina.com/wp-content/uploads/2020/09/5f19a8e7132018144fad97af-ferrari-roma-shanghai-launch-2020-news.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+        min-height: 100vh;
+    }
+
+    /* Superposition sombre pour améliorer la lisibilité */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 0;
+    }
+
+    /* Style du conteneur principal */
+    .row.justify-content-center {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Carte totalement transparente avec effet de verre */
+    .card {
+        background: rgba(255, 255, 255, 0.1) !important;
+        backdrop-filter: blur(15px) !important;
+        -webkit-backdrop-filter: blur(15px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* Header transparent avec effet de verre */
+    .gradient-header {
+        background: rgba(106, 17, 203, 0.3) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px 15px 0 0;
+    }
+
+    .gradient-header h3, .gradient-header p {
+        color: white !important;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Corps de la carte transparent */
+    .card-body {
+        background: transparent !important;
+    }
+
+    /* Labels stylisés et transparents */
+    .form-label {
+        color: white !important;
+        font-weight: 600 !important;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.2);
+        padding: 5px 10px;
+        border-radius: 20px;
+        backdrop-filter: blur(5px);
+        display: inline-block;
+    }
+
+    /* Champs de formulaire transparents */
+    .form-control {
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+        color: white !important;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.25) !important;
+        border-color: #ffc107 !important;
+        box-shadow: 0 0 15px rgba(255, 193, 7, 0.5) !important;
+        color: white !important;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.7) !important;
+        font-style: italic;
+    }
+
+    /* Bouton pour afficher/masquer le mot de passe */
+    #togglePassword {
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+        color: white !important;
+        backdrop-filter: blur(5px);
+    }
+
+    #togglePassword:hover {
+        background: rgba(255, 255, 255, 0.3) !important;
+        border-color: #ffc107 !important;
+    }
+
+    /* Checkbox personnalisée */
+    .form-check-input {
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+        cursor: pointer;
+    }
+
+    .form-check-input:checked {
+        background: #ffc107 !important;
+        border-color: #ffc107 !important;
+    }
+
+    .form-check-label {
+        color: white !important;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Messages d'alerte transparents */
+    .alert {
+        background: rgba(0, 0, 0, 0.5) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        color: white !important;
+    }
+
+    .alert-success {
+        background: rgba(25, 135, 84, 0.5) !important;
+    }
+
+    .alert-error, .alert-danger {
+        background: rgba(220, 53, 69, 0.5) !important;
+    }
+
+    /* Bouton de connexion avec transparence */
+    .gradient-btn {
+        background: linear-gradient(45deg, rgba(255, 65, 108, 0.8), rgba(255, 75, 43, 0.8)) !important;
+        border: none !important;
+        backdrop-filter: blur(5px);
+        color: white !important;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .gradient-btn:hover {
+        background: linear-gradient(45deg, rgba(255, 75, 43, 0.9), rgba(255, 65, 108, 0.9)) !important;
+        transform: scale(1.05);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    /* Lien "Mot de passe oublié" */
+    .text-warning {
+        color: #ffc107 !important;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.2);
+        padding: 5px 10px;
+        border-radius: 20px;
+        backdrop-filter: blur(5px);
+        display: inline-block;
+    }
+
+    /* Bouton d'inscription transparent */
+    .btn-outline-success {
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+        color: white !important;
+        backdrop-filter: blur(5px);
+        font-weight: 600;
+    }
+
+    .btn-outline-success:hover {
+        background: rgba(25, 135, 84, 0.5) !important;
+        border-color: #198754 !important;
+        transform: scale(1.05);
+    }
+
+    /* Séparateur "OU" */
+    .divider p {
+        color: white !important;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.3);
+        padding: 5px 15px;
+        border-radius: 20px;
+        backdrop-filter: blur(5px);
+    }
+
+    .divider:before, .divider:after {
+        background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5), transparent) !important;
+    }
+
+    /* Texte "Nouveau sur AutoMarket ?" */
+    .text-dark {
+        color: white !important;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Animation d'apparition */
+    .animate__bounceIn {
+        animation-duration: 1.2s;
+    }
+
+    /* Effet de survol sur les liens */
+    .hover-glow:hover {
+        text-shadow: 0 0 15px rgba(255, 193, 7, 0.8) !important;
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .hover-grow:hover {
+        transform: scale(1.05);
+        transition: transform 0.3s;
+    }
+
+    /* Icônes dans les labels */
+    .fas {
+        color: #ffc107;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Adaptation mobile */
+    @media (max-width: 768px) {
+        .card {
+            margin: 10px;
+            background: rgba(255, 255, 255, 0.15) !important;
+        }
+        
+        .form-label {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
 <div class="row justify-content-center animate__animated animate__fadeIn">
     <div class="col-md-6 col-lg-5">
-        <!-- Carte principale de connexion -->
+        <!-- Carte principale de connexion transparente -->
         <div class="card shadow-lg border-0 animate__animated animate__bounceIn">
             <div class="card-header text-center text-white gradient-header py-4">
                 <h3 class="mb-0 fw-bold">
@@ -24,7 +259,7 @@
                             <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
                             <span>{{ message }}</span>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter: invert(1);"></button>
                     </div>
                     {% endfor %}
                 {% endif %}
@@ -35,34 +270,34 @@
                     
                     <!-- Nom d'utilisateur -->
                     <div class="mb-4 form-group floating-label">
-                        <label for="username" class="form-label text-primary fw-bold">
+                        <label for="username" class="form-label">
                             <i class="fas fa-user-circle me-2"></i>Nom d'utilisateur ou Email *
                         </label>
                         <input type="text" 
-                               class="form-control form-control-lg border-primary border-2" 
+                               class="form-control form-control-lg" 
                                id="username" 
                                name="username" 
                                value="{{ request.POST.username|default:'' }}" 
                                required
                                placeholder="Votre identifiant">
-                        <div class="invalid-feedback">
-                            Veuillez saisir votre identifiant.
+                        <div class="invalid-feedback text-white">
+                            <i class="fas fa-exclamation-circle me-1"></i>Veuillez saisir votre identifiant.
                         </div>
                     </div>
                     
                     <!-- Mot de passe -->
                     <div class="mb-4 form-group floating-label">
-                        <label for="password" class="form-label text-primary fw-bold">
+                        <label for="password" class="form-label">
                             <i class="fas fa-lock me-2"></i>Mot de passe *
                         </label>
                         <div class="input-group">
                             <input type="password" 
-                                   class="form-control form-control-lg border-primary border-2" 
+                                   class="form-control form-control-lg" 
                                    id="password" 
                                    name="password" 
                                    required
                                    placeholder="Votre mot de passe">
-                            <button class="btn btn-outline-primary" 
+                            <button class="btn" 
                                     type="button" 
                                     id="togglePassword">
                                 <i class="fas fa-eye"></i>
@@ -78,11 +313,11 @@
                     <!-- Se souvenir de moi -->
                     <div class="mb-4 form-check">
                         <input type="checkbox" 
-                               class="form-check-input border-primary" 
+                               class="form-check-input" 
                                id="remember" 
                                name="remember"
                                style="width: 20px; height: 20px;">
-                        <label class="form-check-label ms-2 text-dark" for="remember">
+                        <label class="form-check-label" for="remember">
                             <i class="fas fa-bookmark me-1"></i>Se souvenir de moi
                         </label>
                     </div>
@@ -90,7 +325,7 @@
                     <!-- Bouton de connexion -->
                     <div class="d-grid gap-2 mb-4">
                         <button type="submit" 
-                                class="btn btn-lg btn-primary gradient-btn shadow-sm animate__animated animate__pulse animate__infinite"
+                                class="btn btn-lg gradient-btn shadow-sm animate__animated animate__pulse animate__infinite"
                                 style="animation-duration: 2s;">
                             <i class="fas fa-sign-in-alt me-2"></i> Se connecter
                         </button>
@@ -99,13 +334,13 @@
                 
                 <!-- Séparateur -->
                 <div class="divider d-flex align-items-center my-4">
-                    <p class="text-center fw-bold mx-3 mb-0 text-muted">OU</p>
+                    <p class="text-center fw-bold mx-3 mb-0">OU</p>
                 </div>
                 
                 <!-- Lien d'inscription -->
                 <div class="text-center">
-                    <p class="mb-3 text-dark">
-                        <i class="fas fa-user-plus me-2 text-success"></i>Nouveau sur AutoMarket ?
+                    <p class="mb-3">
+                        <i class="fas fa-user-plus me-2 text-warning"></i>Nouveau sur AutoMarket ?
                     </p>
                     <a href="{% url 'inscription' %}" 
                        class="btn btn-outline-success btn-lg w-100 hover-grow">
@@ -114,70 +349,8 @@
                 </div>
             </div>
         </div>
-        
-        <!-- Comptes de démonstration -->
-        
     </div>
 </div>
-
-<style>
-.gradient-header {
-    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-    border-bottom: 3px solid #ffcc00;
-}
-
-.gradient-btn {
-    background: linear-gradient(45deg, #ff416c, #ff4b2b);
-    border: none;
-    transition: transform 0.3s;
-}
-
-.gradient-btn:hover {
-    transform: scale(1.05);
-    background: linear-gradient(45deg, #ff4b2b, #ff416c);
-}
-
-.floating-label input:focus {
-    border-color: #6a11cb !important;
-    box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25) !important;
-}
-
-.hover-row:hover {
-    transform: scale(1.02);
-    transition: transform 0.3s;
-    cursor: pointer;
-}
-
-.hover-glow:hover {
-    text-shadow: 0 0 10px rgba(255, 193, 7, 0.8);
-    transition: text-shadow 0.3s;
-}
-
-.hover-grow:hover {
-    transform: scale(1.05);
-    transition: transform 0.3s;
-}
-
-.text-purple {
-    color: #6a11cb !important;
-}
-
-.bg-gradient {
-    background: linear-gradient(45deg, #6a11cb, #2575fc);
-}
-
-.divider {
-    color: #6a11cb;
-}
-
-.divider:before,
-.divider:after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, transparent, #6a11cb, transparent);
-}
-</style>
 
 <script>
 // Afficher/masquer le mot de passe
@@ -189,14 +362,10 @@ document.getElementById('togglePassword').addEventListener('click', function() {
         passwordInput.type = 'text';
         icon.classList.remove('fa-eye');
         icon.classList.add('fa-eye-slash');
-        this.classList.remove('btn-outline-primary');
-        this.classList.add('btn-primary');
     } else {
         passwordInput.type = 'password';
         icon.classList.remove('fa-eye-slash');
         icon.classList.add('fa-eye');
-        this.classList.remove('btn-primary');
-        this.classList.add('btn-outline-primary');
     }
 });
 

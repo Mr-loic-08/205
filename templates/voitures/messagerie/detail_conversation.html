@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Conversation avec {{ autre_participant.username }} - AutoMarket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: 500px;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .message {
+        margin-bottom: 20px;
+        display: flex;
+    }
+    
+    .message.sent {
+        justify-content: flex-end;
+    }
+    
+    .message.received {
+        justify-content: flex-start;
+    }
+    
+    .message-content {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 15px;
+        position: relative;
+    }
+    
+    .message.sent .message-content {
+        background: #007bff;
+        color: white;
+        border-bottom-right-radius: 0;
+    }
+    
+    .message.received .message-content {
+        background: white;
+        color: #333;
+        border-bottom-left-radius: 0;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .message-time {
+        font-size: 0.7rem;
+        margin-top: 5px;
+        opacity: 0.7;
+    }
+    
+    .message.sent .message-time {
+        text-align: right;
+        color: rgba(255,255,255,0.8);
+    }
+    
+    .message.received .message-time {
+        color: #999;
+    }
+    
+    .message-status {
+        font-size: 0.7rem;
+        margin-left: 5px;
+    }
+    
+    .message-input {
+        border-top: 1px solid #dee2e6;
+        padding-top: 20px;
+        margin-top: 20px;
+    }
+    
+    .participant-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comment me-2"></i> 
+                            Conversation avec <strong>{{ autre_participant.username }}</strong>
+                            {% if conversation.voiture %}
+                                <small class="text-white-50 ms-2">à propos de {{ conversation.voiture.modele }}</small>
+                            {% endif %}
+                        </h5>
+                        <a href="{% url 'liste_conversations' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i> Retour
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    {% if conversation.voiture %}
+                        <div class="participant-info">
+                            <div class="d-flex align-items-center">
+                                {% if conversation.voiture.image_principale %}
+                                    <img src="{{ conversation.voiture.image_principale.url }}" 
+                                         alt="{{ conversation.voiture }}" 
+                                         style="width: 60px; height: 60px; object-fit: cover; border-radius: 10px; margin-right: 15px;">
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-1">{{ conversation.voiture.modele.marque.nom }} {{ conversation.voiture.modele.nom }}</h6>
+                                    <p class="mb-0 small opacity-75">
+                                        <i class="fas fa-calendar me-1"></i> {{ conversation.voiture.annee }}
+                                        <i class="fas fa-road ms-2 me-1"></i> {{ conversation.voiture.kilometrage }} km
+                                        <i class="fas fa-tag ms-2 me-1"></i> {{ conversation.voiture.prix }} €
+                                    </p>
+                                </div>
+                                <a href="{% url 'detail_voiture' conversation.voiture.id %}" class="btn btn-light btn-sm ms-auto">
+                                    <i class="fas fa-external-link-alt me-1"></i> Voir l'annonce
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Zone des messages -->
+                    <div class="chat-container" id="chatContainer">
+                        {% for message in messages %}
+                            <div class="message {% if message.expediteur == user %}sent{% else %}received{% endif %}">
+                                <div class="message-content">
+                                    <p class="mb-1">{{ message.contenu|linebreaksbr }}</p>
+                                    <div class="message-time">
+                                        {{ message.date_envoi|date:"d/m/Y H:i" }}
+                                        {% if message.expediteur == user %}
+                                            <span class="message-status">
+                                                {% if message.lu %}
+                                                    <i class="fas fa-check-double text-info" title="Lu"></i>
+                                                {% else %}
+                                                    <i class="fas fa-check text-muted" title="Envoyé"></i>
+                                                {% endif %}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-comment-dots fa-3x mb-3"></i>
+                                <p>Aucun message dans cette conversation</p>
+                                <p class="small">Soyez le premier à écrire !</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Formulaire d'envoi de message -->
+                    <div class="message-input">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="input-group">
+                                {{ form.contenu }}
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-1"></i> Envoyer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-scroll vers le bas
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatContainer = document.getElementById('chatContainer');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    });
+</script>
+{% endblock %}

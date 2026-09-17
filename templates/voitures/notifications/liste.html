@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes notifications - AutoMarket{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-bell me-2"></i> Mes notifications
+                    </h4>
+                    <div>
+                        {% if non_lues > 0 %}
+                            <a href="?mark_read=all" class="btn btn-light btn-sm me-2">
+                                <i class="fas fa-check-double me-1"></i> Tout marquer comme lu
+                            </a>
+                        {% endif %}
+                        <span class="badge bg-warning text-dark">
+                            {{ non_lues }} non lue(s)
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if notifications %}
+                        <div class="list-group">
+                            {% for notification in notifications %}
+                                <div class="list-group-item {% if not notification.lu %}list-group-item-warning{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span class="badge bg-{% if notification.type == 'message' %}info{% elif notification.type == 'favori' %}danger{% elif notification.type == 'transaction' %}success{% else %}secondary{% endif %} me-2">
+                                                    {{ notification.get_type_display }}
+                                                </span>
+                                                <h6 class="mb-0">{{ notification.titre }}</h6>
+                                            </div>
+                                            <p class="mb-1">{{ notification.message }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i> {{ notification.date_creation|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </div>
+                                        <div class="ms-3">
+                                            {% if not notification.lu %}
+                                                <a href="{% url 'marquer_notification_lue' notification.id %}" 
+                                                   class="btn btn-sm btn-outline-primary"
+                                                   title="Marquer comme lu">
+                                                    <i class="fas fa-check"></i>
+                                                </a>
+                                            {% endif %}
+                                            {% if notification.lien %}
+                                                <a href="{{ notification.lien }}" class="btn btn-sm btn-outline-success ms-1" title="Voir">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Pagination -->
+                        {% if notifications.has_other_pages %}
+                            <nav aria-label="Page navigation" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    {% if notifications.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ notifications.previous_page_number }}">
+                                                <i class="fas fa-chevron-left"></i>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for i in notifications.paginator.page_range %}
+                                        {% if notifications.number == i %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ i }}</span>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if notifications.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ notifications.next_page_number }}">
+                                                <i class="fas fa-chevron-right"></i>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-bell-slash fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">Aucune notification</h5>
+                            <p class="text-muted">Vous serez notifié ici des nouveaux messages et activités</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

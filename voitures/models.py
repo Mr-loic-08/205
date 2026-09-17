@@ -85,6 +85,12 @@ class Voiture(models.Model):
         ('beige', 'Beige'),
     ]
     
+    TRANSMISSION = [
+        ('manuelle', 'Manuelle'),
+        ('automatique', 'Automatique'),
+        ('semi-auto', 'Semi-automatique'),
+    ]
+    
     modele = models.ForeignKey(Modele, on_delete=models.CASCADE, related_name='voitures')
     prix = models.DecimalField(max_digits=10, decimal_places=2)
     kilometrage = models.PositiveIntegerField(default=0)
@@ -93,6 +99,7 @@ class Voiture(models.Model):
     )
     couleur = models.CharField(max_length=20, choices=COULEUR_CHOICES)
     etat = models.CharField(max_length=20, choices=ETAT_CHOICES)
+    transmission = models.CharField(max_length=20, choices=TRANSMISSION, default='manuelle')
     description = models.TextField()
     date_ajout = models.DateTimeField(auto_now_add=True)
     date_modification = models.DateTimeField(auto_now=True)
@@ -235,22 +242,84 @@ class Transaction(models.Model):
         }
         return statuts.get(self.statut, self.statut)
 
+class Conversation(models.Model):
+    participants = models.ManyToManyField(User, related_name='conversations')
+    voiture = models.ForeignKey(Voiture, on_delete=models.CASCADE, related_name='conversations', null=True, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_dernier_message = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-date_dernier_message']
+        verbose_name = 'Conversation'
+        verbose_name_plural = 'Conversations'
+    
+    def __str__(self):
+        participants_noms = [p.username for p in self.participants.all()]
+        return f"Conversation: {', '.join(participants_noms)} - {self.voiture or 'Générale'}"
+    
+    def get_autres_participants(self, utilisateur):
+        return self.participants.exclude(id=utilisateur.id)
+    
+    def dernier_message(self):
+        return self.messages.order_by('-date_envoi').first()
+    
+    def nb_messages_non_lus(self, utilisateur):
+        return self.messages.filter(
+            destinataire=utilisateur,
+            lu=False
+        ).count()
+
 class Message(models.Model):
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
     expediteur = models.ForeignKey(User, on_delete=models.CASCADE, related_name='messages_envoyes')
     destinataire = models.ForeignKey(User, on_delete=models.CASCADE, related_name='messages_recus')
-    sujet = models.CharField(max_length=200)
     contenu = models.TextField()
     date_envoi = models.DateTimeField(auto_now_add=True)
     lu = models.BooleanField(default=False)
+    date_lecture = models.DateTimeField(null=True, blank=True)
     
     class Meta:
-        ordering = ['-date_envoi']
+        ordering = ['date_envoi']
         verbose_name = 'Message'
         verbose_name_plural = 'Messages'
     
     def __str__(self):
-        return f"{self.expediteur} -> {self.destinataire}: {self.sujet}"
+        return f"Message de {self.expediteur} à {self.destinataire} - {self.date_envoi.strftime('%d/%m/%Y %H:%M')}"
     
     def marquer_comme_lu(self):
-        self.lu = True
-        self.save()
+        if not self.lu:
+            self.lu = True
+            self.date_lecture = timezone.now()
+            self.save()
+
+class Notification(models.Model):
+    TYPE_CHOICES = [
+        ('message', 'Nouveau message'),
+        ('favori', 'Favori'),
+        ('transaction', 'Transaction'),
+        ('vente', 'Vente'),
+        ('systeme', 'Système'),
+    ]
+    
+    utilisateur = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='systeme')
+    titre = models.CharField(max_length=200)
+    message = models.TextField()
+    lien = models.CharField(max_length=200, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+    lu = models.BooleanField(default=False)
+    date_lecture = models.DateTimeField(null=True, blank=True)
+    
+    class Meta:
+        ordering = ['-date_creation']
+        verbose_name = 'Notification'
+        verbose_name_plural = 'Notifications'
+    
+    def __str__(self):
+        return f"{self.utilisateur.username} - {self.titre}"
+    
+    def marquer_comme_lu(self):
+        if not self.lu:
+            self.lu = True
+            self.date_lecture = timezone.now()
+            self.save()

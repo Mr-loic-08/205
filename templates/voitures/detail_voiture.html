@@ -1,136 +1,414 @@
 {% extends 'base.html' %}
 
-{% block title %}Détails - {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}{% endblock %}
+{% block title %}{{ voiture.modele.marque.nom }} {{ voiture.modele.nom }} - AutoMarket{% endblock %}
 
 {% block content %}
-<div class="container-fluid animate__animated animate__fadeIn">
+<style>
+    /* Image de fond */
+    body {
+        background-image: url('https://images.pexels.com/photos/4065821/pexels-photo-4065821.jpeg?cs=srgb&dl=pexels-erik-mclean-4065821.jpg&fm=jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 0;
+    }
+
+    .container-fluid {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Styles des cartes */
+    .card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px);
+        border: none !important;
+        border-radius: 20px !important;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .gradient-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px 20px 0 0 !important;
+    }
+
+    .gradient-price {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .gradient-action {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .info-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        background: white;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .seller-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+
+    .btn-circle {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        border: none;
+        transition: transform 0.3s;
+    }
+
+    .btn-circle:hover {
+        transform: scale(1.1);
+    }
+
+    .btn-facebook { background: #1877f2; }
+    .btn-twitter { background: #1da1f2; }
+    .btn-whatsapp { background: #25d366; }
+    .btn-linkedin { background: #0077b5; }
+    .btn-instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+
+    .sticky-sidebar {
+        position: sticky;
+        top: 20px;
+    }
+
+    .stat-item {
+        background: rgba(255,255,255,0.9);
+        border-radius: 15px;
+        padding: 15px;
+        text-align: center;
+    }
+
+    .badge-verified {
+        background: #28a745;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+    }
+
+    /* Animation */
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+
+    .float-animation {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .heartbeat {
+        animation: heartbeat 1.5s infinite;
+    }
+
+    /* Galerie */
+    .carousel-item {
+        height: 450px;
+    }
+
+    .carousel-item img {
+        object-fit: cover;
+        height: 100%;
+        width: 100%;
+    }
+
+    .carousel-indicators button {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin: 0 5px;
+    }
+
+    .thumbnail-container {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 10px 0;
+    }
+
+    .thumbnail {
+        width: 80px;
+        height: 60px;
+        border-radius: 8px;
+        cursor: pointer;
+        opacity: 0.7;
+        transition: all 0.3s;
+        object-fit: cover;
+        border: 2px solid transparent;
+    }
+
+    .thumbnail:hover, .thumbnail.active {
+        opacity: 1;
+        border-color: #007bff;
+        transform: scale(1.05);
+    }
+
+    /* Image principale */
+    .main-image-container {
+        position: relative;
+        overflow: hidden;
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+
+    .main-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .main-image:hover {
+        transform: scale(1.02);
+    }
+
+    /* Badge vendue */
+    .badge-vendue {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 10;
+        transform: rotate(15deg);
+        font-size: 1.5rem;
+        padding: 15px 30px;
+        box-shadow: 0 5px 20px rgba(220, 53, 69, 0.4);
+    }
+
+    /* Prix */
+    .price-badge {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: bold;
+        display: inline-block;
+    }
+</style>
+
+<div class="container-fluid py-4">
     <div class="row g-4">
-        <!-- Section principale -->
+        <!-- Colonne principale -->
         <div class="col-lg-8">
-            <!-- En-tête avec gradient -->
-            <div class="card shadow-lg border-0 mb-4 animate__animated animate__slideInDown">
-                <div class="card-header gradient-header text-white py-4">
+            <!-- En-tête avec titre -->
+            <div class="card shadow mb-4">
+                <div class="card-header gradient-header text-white py-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h1 class="display-5 fw-bold mb-2">
-                                <i class="fas fa-car me-3 fa-shake" style="animation-duration: 2s;"></i>
+                            <h1 class="h2 mb-0">
+                                <i class="fas fa-car me-2"></i>
                                 {{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}
                             </h1>
-                            <p class="mb-0 opacity-75">
-                                <i class="fas fa-calendar me-1"></i> {{ voiture.annee }} • 
-                                <i class="fas fa-road ms-2 me-1"></i> {{ voiture.kilometrage }} km
+                            <p class="mb-0 mt-2">
+                                <i class="fas fa-calendar me-2"></i> {{ voiture.annee }}
+                                <i class="fas fa-road ms-3 me-2"></i> {{ voiture.kilometrage }} km
+                                <i class="fas fa-eye ms-3 me-2"></i> {{ voiture.vue }} vues
                             </p>
                         </div>
-                        <div>
-                            {% if voiture.est_vendue %}
-                            <span class="badge bg-danger bg-gradient px-4 py-3 fs-5 animate__animated animate__pulse animate__infinite">
-                                <i class="fas fa-tags me-2"></i> VENDUE
-                            </span>
-                            {% else %}
-                            <span class="badge bg-success bg-gradient px-4 py-3 fs-5">
-                                <i class="fas fa-bolt me-2"></i> DISPONIBLE
-                            </span>
-                            {% endif %}
-                        </div>
+                        {% if voiture.est_vendue %}
+                        <span class="badge bg-danger p-3 fs-5">
+                            <i class="fas fa-times-circle me-2"></i>VENDUE
+                        </span>
+                        {% endif %}
                     </div>
-                </div>
-                
-                <!-- Prix en vedette -->
-                <div class="card-body bg-gradient-price text-center py-5">
-                    <h2 class="display-2 fw-bold text-white animate__animated animate__bounceIn">
-                        {{ voiture.prix }} €
-                    </h2>
-                    <p class="text-light mb-0 fs-5">
-                        <i class="fas fa-percentage me-2"></i>Financement disponible • 
-                        <i class="fas fa-shield-alt ms-2 me-2"></i>Garantie 3 mois
-                    </p>
                 </div>
             </div>
 
-            <!-- Carrousel d'images -->
-            <div class="card shadow border-0 mb-4 animate__animated animate__fadeInLeft">
-                <div class="card-body p-4">
-                    <h4 class="text-primary fw-bold mb-4">
-                        <i class="fas fa-images me-2 fa-spin" style="animation-duration: 3s;"></i> Galerie
+            <!-- Image principale -->
+            {% if voiture.image_principale %}
+            <div class="card shadow mb-4">
+                <div class="position-relative">
+                    <img src="{{ voiture.image_principale.url }}" class="main-image" alt="{{ voiture.modele }}">
+                    {% if voiture.est_vendue %}
+                    <span class="badge-vendue badge bg-danger">
+                        <i class="fas fa-tag me-2"></i>VENDUE
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Galerie photos supplémentaires -->
+            {% if images_supplementaires %}
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">
+                        <i class="fas fa-images text-primary me-2"></i>
+                        Galerie photos ({{ images_supplementaires|length }})
                     </h4>
-                    <div class="carousel-placeholder text-center p-5 bg-gradient-light rounded">
-                        <i class="fas fa-camera fa-5x text-secondary mb-3 car-icon"></i>
-                        <p class="text-muted">Galerie d'images du véhicule</p>
-                        <button class="btn btn-primary btn-gradient mt-2">
-                            <i class="fas fa-plus-circle me-2"></i> Voir toutes les photos
+                    
+                    <!-- Carrousel principal -->
+                    <div id="carouselVoiture" class="carousel slide mb-3" data-bs-ride="carousel">
+                        <div class="carousel-indicators">
+                            {% for image in images_supplementaires %}
+                            <button type="button" data-bs-target="#carouselVoiture" 
+                                    data-bs-slide-to="{{ forloop.counter0 }}" 
+                                    {% if forloop.first %}class="active"{% endif %}
+                                    aria-label="Photo {{ forloop.counter }}"></button>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="carousel-inner rounded">
+                            {% for image in images_supplementaires %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" class="d-block w-100" 
+                                     alt="Photo {{ forloop.counter }}">
+                                {% if image.description %}
+                                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                                    <p class="mb-0 text-white">{{ image.description }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselVoiture" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Précédent</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselVoiture" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Suivant</span>
                         </button>
                     </div>
+                    
+                    <!-- Miniatures -->
+                    <div class="thumbnail-container">
+                        {% for image in images_supplementaires %}
+                        <img src="{{ image.image.url }}" class="thumbnail {% if forloop.first %}active{% endif %}" 
+                             onclick="document.querySelector('#carouselVoiture .carousel-item.active').classList.remove('active');
+                                      document.querySelectorAll('#carouselVoiture .carousel-item')[{{ forloop.counter0 }}].classList.add('active');
+                                      document.querySelector('#carouselVoiture .carousel-indicators .active').classList.remove('active');
+                                      document.querySelectorAll('#carouselVoiture .carousel-indicators button')[{{ forloop.counter0 }}].classList.add('active');
+                                      document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+                                      this.classList.add('active');"
+                             alt="Miniature {{ forloop.counter }}">
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
+            {% endif %}
 
             <!-- Informations techniques -->
-            <div class="card shadow border-0 mb-4 animate__animated animate__fadeInUp">
-                <div class="card-body p-4">
-                    <h4 class="text-success fw-bold mb-4">
-                        <i class="fas fa-cogs me-2 fa-shake"></i> Informations techniques
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">
+                        <i class="fas fa-cogs text-success me-2"></i>
+                        Caractéristiques techniques
                     </h4>
-                    <div class="row g-4">
+                    
+                    <div class="row g-3">
                         <div class="col-md-6">
-                            <div class="info-card p-3 rounded bg-success bg-opacity-10 border-start border-success border-4">
+                            <div class="info-card p-3">
                                 <div class="d-flex align-items-center mb-2">
-                                    <i class="fas fa-calendar-alt text-success fa-lg me-3"></i>
+                                    <i class="fas fa-calendar-alt text-primary fa-lg me-3"></i>
                                     <span class="fw-bold">Année</span>
                                 </div>
-                                <h5 class="text-dark mb-0">{{ voiture.annee }}</h5>
+                                <p class="mb-0 ps-4">{{ voiture.annee }}</p>
                             </div>
                         </div>
+                        
                         <div class="col-md-6">
-                            <div class="info-card p-3 rounded bg-primary bg-opacity-10 border-start border-primary border-4">
+                            <div class="info-card p-3">
                                 <div class="d-flex align-items-center mb-2">
-                                    <i class="fas fa-tachometer-alt text-primary fa-lg me-3"></i>
+                                    <i class="fas fa-tachometer-alt text-info fa-lg me-3"></i>
                                     <span class="fw-bold">Kilométrage</span>
                                 </div>
-                                <h5 class="text-dark mb-0">{{ voiture.kilometrage }} km</h5>
+                                <p class="mb-0 ps-4">{{ voiture.kilometrage }} km</p>
                             </div>
                         </div>
+                        
                         <div class="col-md-6">
-                            <div class="info-card p-3 rounded bg-warning bg-opacity-10 border-start border-warning border-4">
+                            <div class="info-card p-3">
                                 <div class="d-flex align-items-center mb-2">
                                     <i class="fas fa-palette text-warning fa-lg me-3"></i>
                                     <span class="fw-bold">Couleur</span>
                                 </div>
-                                <h5 class="text-dark mb-0">{{ voiture.couleur }}</h5>
+                                <p class="mb-0 ps-4">{{ voiture.get_couleur_display }}</p>
                             </div>
                         </div>
+                        
                         <div class="col-md-6">
-                            <div class="info-card p-3 rounded bg-danger bg-opacity-10 border-start border-danger border-4">
+                            <div class="info-card p-3">
                                 <div class="d-flex align-items-center mb-2">
-                                    <i class="fas fa-star text-danger fa-lg me-3"></i>
+                                    <i class="fas fa-clipboard-check text-danger fa-lg me-3"></i>
                                     <span class="fw-bold">État</span>
                                 </div>
-                                <h5 class="text-dark mb-0">{{ voiture.etat }}</h5>
+                                <p class="mb-0 ps-4">{{ voiture.get_etat_display }}</p>
                             </div>
                         </div>
+                        
                         <div class="col-md-6">
-                            <div class="info-card p-3 rounded bg-info bg-opacity-10 border-start border-info border-4">
+                            <div class="info-card p-3">
                                 <div class="d-flex align-items-center mb-2">
-                                    <i class="fas fa-gas-pump text-info fa-lg me-3"></i>
+                                    <i class="fas fa-gas-pump text-success fa-lg me-3"></i>
                                     <span class="fw-bold">Carburant</span>
                                 </div>
-                                <h5 class="text-dark mb-0">{{ voiture.modele.type_carburant }}</h5>
+                                <p class="mb-0 ps-4">{{ voiture.modele.get_type_carburant_display }}</p>
                             </div>
                         </div>
+                        
                         <div class="col-md-6">
-                            <div class="info-card p-3 rounded bg-purple bg-opacity-10 border-start border-purple border-4">
+                            <div class="info-card p-3">
                                 <div class="d-flex align-items-center mb-2">
                                     <i class="fas fa-cog text-purple fa-lg me-3"></i>
                                     <span class="fw-bold">Transmission</span>
                                 </div>
-                                <h5 class="text-dark mb-0">{{ voiture.modele.transmission }}</h5>
+                                <p class="mb-0 ps-4">{{ voiture.get_transmission_display }}</p>
                             </div>
                         </div>
+                        
                         <div class="col-md-6">
-                            <div class="info-card p-3 rounded bg-teal bg-opacity-10 border-start border-teal border-4">
+                            <div class="info-card p-3">
                                 <div class="d-flex align-items-center mb-2">
-                                    <i class="fas fa-horse-head text-teal fa-lg me-3"></i>
+                                    <i class="fas fa-horse-head text-orange fa-lg me-3"></i>
                                     <span class="fw-bold">Puissance</span>
                                 </div>
-                                <h5 class="text-dark mb-0">{{ voiture.modele.puissance }} ch</h5>
+                                <p class="mb-0 ps-4">{{ voiture.modele.puissance }} ch</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="info-card p-3">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-tint text-teal fa-lg me-3"></i>
+                                    <span class="fw-bold">Consommation</span>
+                                </div>
+                                <p class="mb-0 ps-4">{{ voiture.modele.consommation }} L/100km</p>
                             </div>
                         </div>
                     </div>
@@ -138,47 +416,49 @@
             </div>
 
             <!-- Description -->
-            <div class="card shadow border-0 mb-4 animate__animated animate__fadeInUp">
-                <div class="card-body p-4">
-                    <h4 class="text-info fw-bold mb-4">
-                        <i class="fas fa-align-left me-2 fa-bounce"></i> Description
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">
+                        <i class="fas fa-align-left text-info me-2"></i>
+                        Description
                     </h4>
-                    <div class="description-content p-4 bg-light rounded animate__animated animate__fadeIn">
-                        <p class="fs-5">{{ voiture.description }}</p>
+                    <div class="p-4 bg-light rounded">
+                        <p class="mb-0" style="white-space: pre-line;">{{ voiture.description }}</p>
                     </div>
                 </div>
             </div>
 
             <!-- Vendeur -->
-            <div class="card shadow border-0 animate__animated animate__fadeInUp">
-                <div class="card-body p-4">
-                    <h4 class="text-primary fw-bold mb-4">
-                        <i class="fas fa-user-tie me-2 fa-spin" style="animation-duration: 2s;"></i> Vendeur
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">
+                        <i class="fas fa-user-tie text-primary me-2"></i>
+                        Vendeur
                     </h4>
+                    
                     <div class="row align-items-center">
                         <div class="col-md-2 text-center mb-3 mb-md-0">
-                            <div class="seller-avatar rounded-circle bg-gradient-primary p-4 d-inline-block">
+                            <div class="seller-avatar">
                                 <i class="fas fa-user fa-3x text-white"></i>
                             </div>
                         </div>
                         <div class="col-md-10">
-                            <h5 class="fw-bold text-dark mb-2">
-                                <i class="fas fa-badge-check text-success me-2"></i>
-                                {{ voiture.vendeur.username }}
+                            <h5 class="mb-2">
+                                {{ voiture.vendeur.get_full_name|default:voiture.vendeur.username }}
+                                <span class="badge-verified ms-2">
+                                    <i class="fas fa-check-circle me-1"></i>Vérifié
+                                </span>
                             </h5>
                             <p class="text-muted mb-2">
                                 <i class="fas fa-calendar-check me-2"></i>
-                                Membre depuis : {{ voiture.vendeur.date_joined|date:"d/m/Y" }}
+                                Membre depuis le {{ voiture.vendeur.date_joined|date:"d/m/Y" }}
                             </p>
-                            <div class="seller-stats d-flex gap-3">
-                                <span class="badge bg-primary bg-gradient">
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-primary">
                                     <i class="fas fa-star me-1"></i> 4.8/5
                                 </span>
-                                <span class="badge bg-success bg-gradient">
-                                    <i class="fas fa-check-circle me-1"></i> Vérifié
-                                </span>
-                                <span class="badge bg-info bg-gradient">
-                                    <i class="fas fa-comments me-1"></i> Réponse rapide
+                                <span class="badge bg-success">
+                                    <i class="fas fa-clock me-1"></i> Réponse rapide
                                 </span>
                             </div>
                         </div>
@@ -187,104 +467,164 @@
             </div>
         </div>
 
-        <!-- Sidebar Actions -->
+        <!-- Sidebar droite -->
         <div class="col-lg-4">
             <div class="sticky-sidebar">
-                <!-- Actions principales -->
-                <div class="card shadow-lg border-0 mb-4 animate__animated animate__bounceInRight">
+                <!-- Prix et actions -->
+                <div class="card shadow mb-4">
                     <div class="card-header gradient-action text-white py-3">
-                        <h5 class="mb-0 fw-bold">
-                            <i class="fas fa-bolt me-2 fa-shake"></i> Actions rapides
+                        <h5 class="mb-0">
+                            <i class="fas fa-tag me-2"></i>
+                            Prix et actions
                         </h5>
                     </div>
-                    <div class="card-body p-4">
-                        {% if user.is_authenticated and user != voiture.vendeur and not voiture.est_vendue %}
-                        <div class="d-grid gap-3 mb-4">
-                            <a href="{% url 'acheter_voiture' voiture.id %}" 
-                               class="btn btn-success btn-gradient btn-lg shadow-lg animate__animated animate__pulse animate__infinite"
-                               style="animation-duration: 1.5s;">
-                                <i class="fas fa-shopping-cart me-2 fa-beat"></i> Acheter maintenant
-                            </a>
-                            <a href="{% url 'toggle_favori' voiture.id %}" 
-                               class="btn btn-outline-primary btn-lg shadow-sm hover-grow">
-                                <i class="fas fa-heart me-2 beat-icon"></i> Ajouter aux favoris
-                            </a>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <span class="price-badge fs-2">
+                                {{ voiture.prix|floatformat:0 }} €
+                            </span>
                         </div>
-                        {% elif user == voiture.vendeur %}
-                        <div class="d-grid gap-3 mb-4">
-                            <a href="{% url 'modifier_voiture' voiture.id %}" 
-                               class="btn btn-warning btn-gradient btn-lg shadow-lg hover-glow">
-                                <i class="fas fa-edit me-2 fa-spin" style="animation-duration: 2s;"></i> Modifier l'annonce
-                            </a>
-                        </div>
+                        
+                        {% if user.is_authenticated %}
+                            {% if user != voiture.vendeur and not voiture.est_vendue %}
+                                <div class="d-grid gap-3">
+                                    <a href="{% url 'acheter_voiture' voiture.id %}" 
+                                       class="btn btn-success btn-lg heartbeat">
+                                        <i class="fas fa-shopping-cart me-2"></i>
+                                        Acheter maintenant
+                                    </a>
+                                    
+                                    {% if conversation_existante %}
+                                        <a href="{% url 'detail_conversation' conversation_existante.id %}" 
+                                           class="btn btn-primary btn-lg">
+                                            <i class="fas fa-comments me-2"></i>
+                                            Voir la conversation
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'contacter_vendeur' voiture.id %}" 
+                                           class="btn btn-primary btn-lg">
+                                            <i class="fas fa-envelope me-2"></i>
+                                            Contacter le vendeur
+                                        </a>
+                                    {% endif %}
+                                    
+                                    <a href="{% url 'toggle_favori' voiture.id %}" 
+                                       class="btn btn-outline-danger btn-lg">
+                                        {% if est_favori %}
+                                            <i class="fas fa-heart me-2"></i>
+                                            Retirer des favoris
+                                        {% else %}
+                                            <i class="far fa-heart me-2"></i>
+                                            Ajouter aux favoris
+                                        {% endif %}
+                                    </a>
+                                </div>
+                            {% elif user == voiture.vendeur %}
+                                <div class="d-grid gap-3">
+                                    <a href="{% url 'modifier_voiture' voiture.id %}" 
+                                       class="btn btn-warning btn-lg">
+                                        <i class="fas fa-edit me-2"></i>
+                                        Modifier l'annonce
+                                    </a>
+                                    <a href="{% url 'supprimer_voiture' voiture.id %}" 
+                                       class="btn btn-danger btn-lg"
+                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette annonce ?')">
+                                        <i class="fas fa-trash me-2"></i>
+                                        Supprimer
+                                    </a>
+                                    {% if not voiture.est_vendue %}
+                                        <div class="alert alert-info mt-3">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Votre annonce est en ligne
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="d-grid gap-3">
+                                <a href="{% url 'connexion' %}?next={% url 'detail_voiture' voiture.id %}" 
+                                   class="btn btn-primary btn-lg">
+                                    <i class="fas fa-sign-in-alt me-2"></i>
+                                    Se connecter pour acheter
+                                </a>
+                                <a href="{% url 'inscription' %}" 
+                                   class="btn btn-outline-primary btn-lg">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    S'inscrire
+                                </a>
+                            </div>
                         {% endif %}
                         
-                        <div class="d-grid">
-                            <a href="{% url 'liste_voitures' %}" 
-                               class="btn btn-outline-secondary btn-lg shadow-sm hover-grow">
-                                <i class="fas fa-arrow-left me-2"></i> Retour aux annonces
-                            </a>
+                        <hr>
+                        
+                        <a href="{% url 'liste_voitures' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Retour aux annonces
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="card shadow mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">
+                            <i class="fas fa-chart-line text-info me-2"></i>
+                            Statistiques
+                        </h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="stat-item">
+                                    <i class="fas fa-eye fa-2x text-primary mb-2"></i>
+                                    <h3 class="mb-0">{{ voiture.vue }}</h3>
+                                    <small class="text-muted">Vues</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-item">
+                                    <i class="fas fa-heart fa-2x text-danger mb-2 heartbeat"></i>
+                                    <h3 class="mb-0">{{ voiture.favoris.count }}</h3>
+                                    <small class="text-muted">Favoris</small>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="stat-item">
+                                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                    <h5 class="mb-0">Publiée {{ voiture.date_ajout|timesince }}</h5>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Partager -->
-                <div class="card shadow border-0 mb-4 animate__animated animate__fadeInUp">
-                    <div class="card-body p-4">
-                        <h6 class="text-purple fw-bold mb-3">
-                            <i class="fas fa-share-alt me-2 fa-spin" style="animation-duration: 3s;"></i> 
-                            Partager cette annonce
-                        </h6>
-                        <div class="d-flex justify-content-center gap-2 mb-3">
-                            <button type="button" class="btn btn-circle btn-facebook shadow-sm">
-                                <i class="fab fa-facebook-f fa-lg"></i>
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">
+                            <i class="fas fa-share-alt text-primary me-2"></i>
+                            Partager
+                        </h5>
+                        
+                        <div class="d-flex justify-content-center gap-2 mb-4">
+                            <button class="btn-circle btn-facebook" onclick="shareOnFacebook()">
+                                <i class="fab fa-facebook-f"></i>
                             </button>
-                            <button type="button" class="btn btn-circle btn-twitter shadow-sm">
-                                <i class="fab fa-twitter fa-lg"></i>
+                            <button class="btn-circle btn-twitter" onclick="shareOnTwitter()">
+                                <i class="fab fa-twitter"></i>
                             </button>
-                            <button type="button" class="btn btn-circle btn-whatsapp shadow-sm">
-                                <i class="fab fa-whatsapp fa-lg"></i>
+                            <button class="btn-circle btn-whatsapp" onclick="shareOnWhatsapp()">
+                                <i class="fab fa-whatsapp"></i>
                             </button>
-                            <button type="button" class="btn btn-circle btn-linkedin shadow-sm">
-                                <i class="fab fa-linkedin-in fa-lg"></i>
-                            </button>
-                            <button type="button" class="btn btn-circle btn-instagram shadow-sm">
-                                <i class="fab fa-instagram fa-lg"></i>
+                            <button class="btn-circle btn-linkedin" onclick="shareOnLinkedin()">
+                                <i class="fab fa-linkedin-in"></i>
                             </button>
                         </div>
-                        <div class="input-group shadow-sm">
-                            <input type="text" class="form-control border-primary" 
-                                   value="{{ request.build_absolute_uri }}" 
-                                   id="shareUrl" readonly>
-                            <button class="btn btn-primary btn-gradient" onclick="copyShareUrl()">
-                                <i class="fas fa-copy me-2"></i> Copier
+                        
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ request.build_absolute_uri }}" id="shareUrl" readonly>
+                            <button class="btn btn-primary" onclick="copyShareUrl()">
+                                <i class="fas fa-copy"></i>
                             </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Statistiques -->
-                <div class="card shadow border-0 animate__animated animate__fadeInUp">
-                    <div class="card-body p-4">
-                        <h6 class="text-info fw-bold mb-3">
-                            <i class="fas fa-chart-line me-2 fa-bounce"></i> Statistiques
-                        </h6>
-                        <div class="stats-grid">
-                            <div class="stat-item text-center p-3 bg-info bg-opacity-10 rounded mb-3">
-                                <i class="fas fa-eye fa-2x text-info mb-2"></i>
-                                <h5 class="fw-bold mb-0">1,247</h5>
-                                <small class="text-muted">Vues</small>
-                            </div>
-                            <div class="stat-item text-center p-3 bg-success bg-opacity-10 rounded mb-3">
-                                <i class="fas fa-heart fa-2x text-success mb-2 beat-icon"></i>
-                                <h5 class="fw-bold mb-0">89</h5>
-                                <small class="text-muted">Favoris</small>
-                            </div>
-                            <div class="stat-item text-center p-3 bg-warning bg-opacity-10 rounded">
-                                <i class="fas fa-clock fa-2x text-warning mb-2 fa-spin"></i>
-                                <h5 class="fw-bold mb-0">5 jours</h5>
-                                <small class="text-muted">En ligne</small>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -293,130 +633,6 @@
     </div>
 </div>
 
-<style>
-.gradient-header {
-    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-}
-
-.gradient-price {
-    background: linear-gradient(45deg, #ff416c, #ff4b2b);
-}
-
-.gradient-action {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-}
-
-.bg-gradient-light {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-}
-
-.btn-gradient {
-    background: linear-gradient(45deg, #ff416c, #ff4b2b);
-    border: none;
-    color: white;
-    transition: all 0.3s;
-}
-
-.btn-gradient:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(255, 65, 108, 0.4);
-}
-
-.hover-grow {
-    transition: transform 0.3s;
-}
-
-.hover-grow:hover {
-    transform: scale(1.05);
-}
-
-.hover-glow:hover {
-    box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
-}
-
-.info-card {
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.info-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
-.seller-avatar {
-    animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-    0% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0); }
-}
-
-.btn-circle {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    color: white;
-    transition: transform 0.3s;
-}
-
-.btn-circle:hover {
-    transform: scale(1.1);
-}
-
-.btn-facebook { background: #1877f2; }
-.btn-twitter { background: #1da1f2; }
-.btn-whatsapp { background: #25d366; }
-.btn-linkedin { background: #0077b5; }
-.btn-instagram { 
-    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-}
-
-.beat-icon {
-    animation: heartbeat 1.5s infinite;
-}
-
-@keyframes heartbeat {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-    100% { transform: scale(1); }
-}
-
-.car-icon {
-    animation: spin 3s linear infinite;
-}
-
-@keyframes spin {
-    0% { transform: rotateY(0); }
-    100% { transform: rotateY(360deg); }
-}
-
-.sticky-sidebar {
-    position: sticky;
-    top: 20px;
-}
-
-.text-purple { color: #6a11cb !important; }
-.text-teal { color: #20c997 !important; }
-.bg-purple { background-color: #6a11cb !important; }
-.bg-teal { background-color: #20c997 !important; }
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
-.description-content {
-    border-left: 4px solid #17a2b8;
-}
-</style>
-
 <script>
 function copyShareUrl() {
     const shareUrl = document.getElementById('shareUrl');
@@ -424,36 +640,59 @@ function copyShareUrl() {
     shareUrl.setSelectionRange(0, 99999);
     navigator.clipboard.writeText(shareUrl.value);
     
-    // Animation de feedback
     const btn = event.currentTarget;
-    const originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="fas fa-check me-2"></i> Copié !';
+    const originalHtml = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i>';
     btn.classList.remove('btn-primary');
     btn.classList.add('btn-success');
     
     setTimeout(() => {
-        btn.innerHTML = originalText;
+        btn.innerHTML = originalHtml;
         btn.classList.remove('btn-success');
         btn.classList.add('btn-primary');
     }, 2000);
 }
 
+function shareOnFacebook() {
+    const url = encodeURIComponent(window.location.href);
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+}
+
+function shareOnTwitter() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('{{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}');
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+}
+
+function shareOnWhatsapp() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('{{ voiture.modele.marque.nom }} {{ voiture.modele.nom }}');
+    window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+}
+
+function shareOnLinkedin() {
+    const url = encodeURIComponent(window.location.href);
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
+}
+
 // Animation au scroll
 document.addEventListener('DOMContentLoaded', function() {
-    const elements = document.querySelectorAll('.animate__animated');
+    const cards = document.querySelectorAll('.card');
     
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                const animation = entry.target.dataset.animation || 'animate__fadeInUp';
-                entry.target.classList.add(animation);
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
             }
         });
-    }, { threshold: 0.1 });
+    });
     
-    elements.forEach(element => {
-        element.dataset.animation = element.classList[1];
-        observer.observe(element);
+    cards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.5s ease-out';
+        observer.observe(card);
     });
 });
 </script>

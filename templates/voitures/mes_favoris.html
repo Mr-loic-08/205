@@ -255,6 +255,38 @@
 </div>
 
 <style>
+      /* Image de fond pour toute la page */
+    body {
+        background-image: url('https://images.pexels.com/photos/4065821/pexels-photo-4065821.jpeg?cs=srgb&dl=pexels-erik-mclean-4065821.jpg&fm=jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+    }
+
+    /* Superposition sombre pour améliorer la lisibilité */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: -1;
+    }
+
+    /* Conteneur principal pour rendre le contenu lisible */
+    main {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        border-radius: 20px;
+        padding: 30px;
+        margin: 20px auto;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
 .bg-gradient-favorites {
     background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
 }
